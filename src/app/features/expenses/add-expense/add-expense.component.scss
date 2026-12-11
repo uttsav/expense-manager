@@ -8,7 +8,7 @@
   width: 100%;
   min-height: 100svh;
   padding: 16px;
-  background: #edf6f3;
+  background: #edf1f7;
 }
 
 .expense-card {
@@ -17,7 +17,7 @@
   margin: 0 auto;
   padding: 24px;
   background: #fff;
-  border: 1px solid #d5e5df;
+  border: 1px solid #d4deeb;
   border-radius: 16px;
 }
 
@@ -40,7 +40,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid #536e68;
+    outline: 3px solid #53657d;
     outline-offset: 2px;
   }
 }
@@ -58,7 +58,7 @@
   height: 42px;
   place-items: center;
   border-radius: 11px;
-  background: #086b60;
+  background: #172b4d;
   color: #fff;
   font-size: 20px;
   font-weight: 700;
@@ -91,7 +91,7 @@
 
   p {
     margin: 8px 0 0;
-    color: #536e68;
+    color: #53657d;
     font-size: 14px;
     line-height: 1.5;
   }
@@ -107,7 +107,7 @@
     font-weight: 700;
 
     span {
-      color: #536e68;
+      color: #53657d;
       font-weight: 400;
     }
   }
@@ -119,15 +119,15 @@
     width: 100%;
     min-height: 48px;
     padding: 12px 14px;
-    border: 1px solid #d8d8d5;
+    border: 1px solid #cbd7e6;
     border-radius: 10px;
     background: #fff;
-    color: #086b60;
+    color: #172b4d;
     font: inherit;
     outline: none;
 
     &:focus {
-      border-color: #086b60;
+      border-color: #172b4d;
       box-shadow: 0 0 0 3px rgb(0 0 0 / 6%);
     }
 
@@ -136,8 +136,8 @@
     }
 
     &:disabled {
-      background: #f4f4f2;
-      color: #536e68;
+      background: #edf1f7;
+      color: #53657d;
     }
   }
 
@@ -178,7 +178,7 @@
 }
 
 .field-hint {
-  color: #536e68;
+  color: #53657d;
 }
 
 .message {
@@ -203,7 +203,7 @@
   min-height: 56px;
   border: 0;
   border-radius: 12px;
-  background: #086b60;
+  background: #172b4d;
   color: #fff;
   font: inherit;
   font-size: 16px;
@@ -211,7 +211,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid #536e68;
+    outline: 3px solid #53657d;
     outline-offset: 3px;
   }
 
