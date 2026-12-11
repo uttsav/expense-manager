@@ -66,5 +66,7 @@
         }
       ]
     }
-  ]
+  ],
+  "theme_color": "#172b4d",
+  "background_color": "#edf1f7"
 }
