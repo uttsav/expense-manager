@@ -20,6 +20,7 @@ interface RecentExpense {
   expenseDate: string;
   note?: string;
   paymentMethodName: string;
+  addedBy: string;
 }
 
 @Component({
@@ -42,6 +43,7 @@ export class DashboardComponent {
   private readonly weekStart = this.getWeekStart(this.today);
   private readonly weekEnd = this.getWeekEnd(this.weekStart);
 
+  private readonly members = signal<import('../../core/family/family.service').FamilyMembership[]>([]);
   protected readonly expenses = signal<Expense[]>([]);
   protected readonly categories = signal<Category[]>([]);
   protected readonly paymentMethods = signal<PaymentMethod[]>([]);
@@ -85,6 +87,7 @@ export class DashboardComponent {
       .slice(0, 10)
       .map((expense) => ({
         id: expense.id,
+        addedBy: this.members().find(m => m.user_id === expense.userId)?.name ?? (expense.userId === this.auth.user()?.id ? this.memberName() : 'Family member'),
         amount: expense.amount,
         categoryName: categoryNames.get(expense.categoryId)
           ?? 'Category unavailable',
@@ -112,6 +115,7 @@ export class DashboardComponent {
       onCleanup(() => clearTimeout(timer));
     });
     void this.loadLookupNames();
+    void this.familyService.getMembers?.().then(m => this.members.set(m)).catch(() => undefined);
   }
 
   async retry(): Promise<void> {
