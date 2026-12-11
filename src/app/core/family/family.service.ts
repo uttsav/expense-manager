@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 
+import { expenseDb } from '../database/expense-db';
 import { AuthService } from '../auth/auth.service';
 import { SupabaseService } from '../supabase/supabase.service';
 
@@ -31,6 +32,7 @@ export class FamilyService {
       return null;
     }
 
+    const cacheKey = `membership:${user.id}`;
     this.loading.set(true);
 
     try {
@@ -44,9 +46,18 @@ export class FamilyService {
         throw error;
       }
 
+      if (this.auth.user()?.id !== user.id) return null;
       this.membership.set(data);
-
+      await expenseDb.offlineCache.put({ key: cacheKey, value: data }).catch(() => undefined);
       return data;
+    } catch (error) {
+      if (typeof navigator === 'undefined' || navigator.onLine) throw error;
+      const cached = await expenseDb.offlineCache.get(cacheKey).catch(() => undefined);
+      if (this.auth.user()?.id !== user.id) return null;
+      if (!cached) throw error;
+      const membership = cached.value as FamilyMembership | null;
+      this.membership.set(membership);
+      return membership;
     } finally {
       this.loading.set(false);
     }
