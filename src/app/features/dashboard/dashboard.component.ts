@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -103,12 +103,13 @@ export class DashboardComponent {
   );
 
   constructor() {
-    void this.loadExpenses();
-    // Reload when repository content changes (including remote pull updates)
-    effect(() => {
-      if (!this.expenseRepository) return;
-      this.expenseRepository.repoChanged();
-      void this.loadExpenses();
+    // Load once, then coalesce bursts of repository changes during sync.
+    effect((onCleanup) => {
+      this.expenseRepository?.repoChanged();
+      const timer = setTimeout(() => {
+        void untracked(() => this.loadExpenses());
+      }, 50);
+      onCleanup(() => clearTimeout(timer));
     });
     void this.loadLookupNames();
   }
@@ -158,25 +159,29 @@ export class DashboardComponent {
     }).format(date);
   }
 
+  private loadRequestId = 0;
+
   private async loadExpenses(): Promise<void> {
-    this.loading.set(true);
+    const requestId = ++this.loadRequestId;
     this.errorMessage.set('');
 
     try {
       const familyId = this.familyService.familyId;
       const expenses = await this.expenseService.getExpenses();
 
+      if (requestId !== this.loadRequestId) return;
       this.expenses.set(
         expenses.filter((expense) =>
           expense.familyId === familyId && !expense.deletedAt,
         ),
       );
     } catch {
+      if (requestId !== this.loadRequestId) return;
       this.errorMessage.set(
         'Your expenses could not be loaded. Please try again.',
       );
     } finally {
-      this.loading.set(false);
+      if (requestId === this.loadRequestId) this.loading.set(false);
     }
   }
 
