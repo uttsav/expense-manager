@@ -1,23 +1,23 @@
 /* You can add global styles to this file, and also import other style files */
 
-:root { --primary:#086b60; --ink:#153b36; --muted:#536e68; --canvas:#edf6f3; --line:#d5e5df; color-scheme:light; }
+:root { --primary:#172b4d; --ink:#14243d; --muted:#53657d; --canvas:#edf1f7; --line:#d4deeb; color-scheme:light; }
 *,*::before,*::after { box-sizing:border-box; }
 body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--ink); background:var(--canvas); }
 button,input,select,textarea { font:inherit; }
 button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
-:focus-visible { outline:2px solid #087e70; outline-offset:3px; }
+:focus-visible { outline:2px solid #304e78; outline-offset:3px; }
 .feature-page { min-height:100svh; padding:24px 16px 48px; background:var(--canvas); }
 .feature-shell { max-width:640px; margin:auto; display:grid; gap:16px; }
 .feature-shell h1 { font-size:28px; margin:0; letter-spacing:-.04em; }
 .feature-shell h2 { font-size:18px; margin:0 0 16px; }
 .feature-back { color:var(--primary); font-weight:650; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; justify-self:start; }
 .feature-sub { color:var(--muted); margin:4px 0 0; font-size:14px; }
-.feature-card { background:white; border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 4px 18px #153b3608; min-width:0; }
+.feature-card { background:white; border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 4px 18px #14243d08; min-width:0; }
 .feature-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .feature-filters .wide { grid-column:1/-1; }
 .feature-shell label { display:grid; gap:6px; font-size:13px; font-weight:650; min-width:0; }
-.feature-shell input,.feature-shell select { width:100%; min-width:0; min-height:46px; border:1px solid var(--line); border-radius:10px; padding:10px; background:#f8fbfa; color:var(--ink); font-size:16px; }
-.feature-total { background:linear-gradient(135deg,#07554d,#087e70); color:white; border-radius:18px; padding:22px; }
+.feature-shell input,.feature-shell select { width:100%; min-width:0; min-height:46px; border:1px solid var(--line); border-radius:10px; padding:10px; background:#f8faff; color:var(--ink); font-size:16px; }
+.feature-total { background:linear-gradient(135deg,#14243d,#304e78); color:white; border-radius:18px; padding:22px; }
 .feature-total p { margin:0; font-size:14px; }
 .feature-total strong { display:block; font-size:36px; letter-spacing:-.04em; margin:8px 0; overflow-wrap:anywhere; }
 .feature-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--line); text-decoration:none; color:var(--ink); }
@@ -26,9 +26,9 @@ button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
 .feature-row strong { flex-shrink:0; color:var(--primary); }
 .feature-clear { border:1px solid var(--line); border-radius:10px; background:white; color:var(--primary); min-height:44px; padding:8px 14px; font-weight:650; cursor:pointer; }
 .feature-bar { width:100%; height:10px; accent-color:var(--primary); border:0; border-radius:10px; overflow:hidden; }
-.feature-bar::-webkit-progress-bar { background:#e2efea; border-radius:10px; }
-.feature-bar::-webkit-progress-value { background:#168c78; border-radius:10px; }
-.feature-bar::-moz-progress-bar { background:#168c78; }
+.feature-bar::-webkit-progress-bar { background:#dbe5f2; border-radius:10px; }
+.feature-bar::-webkit-progress-value { background:#496b99; border-radius:10px; }
+.feature-bar::-moz-progress-bar { background:#496b99; }
 .feature-breakdown { margin:0 0 18px; }
 .feature-breakdown .feature-row { border:0; padding:0 0 8px; }
 .feature-empty { color:var(--muted); text-align:center; padding:16px 0; }
