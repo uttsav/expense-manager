@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { isValidExpenseAmount, isValidExpenseDate } from '../../../core/utils/expense-validation';
 import { Router, ActivatedRoute } from '@angular/router';
 
 import { ExpenseService } from '../../../core/expenses/expense.service';
@@ -60,7 +61,7 @@ export class EditExpenseComponent {
   protected hasAmountError(): boolean {
     const amount = this.amount();
 
-    return this.submitted() && (amount === null || amount <= 0);
+    return this.submitted() && !isValidExpenseAmount(amount);
   }
 
   protected hasCategoryError(): boolean {
@@ -72,7 +73,7 @@ export class EditExpenseComponent {
   }
 
   protected hasExpenseDateError(): boolean {
-    return this.submitted() && !this.expenseDate();
+    return this.submitted() && !isValidExpenseDate(this.expenseDate());
   }
 
   protected hasNoteError(): boolean {
@@ -135,7 +136,7 @@ export class EditExpenseComponent {
       this.hasExpenseDateError() ||
       this.hasNoteError()
     ) {
-      this.saveError.set('Please enter what you bought.');
+      this.saveError.set('Please correct the invalid expense fields.');
       return;
     }
 
