@@ -25,7 +25,7 @@ import { Expense } from '../../shared/models/expense.model';
 @if(loading()){<p role="status">Loading expenses…</p>} @else {
 <section class="feature-total"><p>Filtered spending</p><strong>₹{{total() | number:'1.2-2'}}</strong><p>{{filtered().length}} transactions</p></section>
 <section class="feature-card"><h2>Transactions</h2>
-@for(e of filtered();track e.id){<a class="feature-row" [routerLink]="['/expenses',e.id,'edit']"><span>{{e.note || 'Expense'}}<small>{{categoryName(e.categoryId)}} · {{paymentName(e.paymentMethodId)}}<br>{{e.expenseDate.slice(0,10)}}</small></span><strong>₹{{e.amount | number:'1.2-2'}} ›</strong></a>} @empty {<p class="feature-empty">No matching expenses.</p>}
+@for(e of filtered();track e.id){<a class="feature-row" [routerLink]="['/expenses',e.id,'edit']"><span>{{e.note || 'Expense'}}<small>{{categoryName(e.categoryId)}} · {{paymentName(e.paymentMethodId)}}<br>{{e.expenseDate.slice(0,10)}} · Added by {{memberName(e.userId)}}</small></span><strong>₹{{e.amount | number:'1.2-2'}} ›</strong></a>} @empty {<p class="feature-empty">No matching expenses.</p>}
 </section>}
 </div></main>`
 })
@@ -34,6 +34,8 @@ export class HistoryComponent {
   private readonly family = inject(FamilyService);
   private readonly categoryService = inject(CategoryService);
   private readonly paymentService = inject(PaymentMethodService);
+  readonly members = signal<import('../../core/family/family.service').FamilyMembership[]>([]);
+  memberName(id: string) { return this.members().find(m => m.user_id === id)?.name ?? 'Family member'; }
   readonly expenses = signal<Expense[]>([]);
   readonly categories = signal<Category[]>([]);
   readonly payments = signal<PaymentMethod[]>([]);
@@ -59,6 +61,7 @@ export class HistoryComponent {
   private async load() {
     try {
       this.expenses.set((await this.service.getExpenses()).filter(e => e.familyId === this.family.familyId && !e.deletedAt));
+      void this.family.getMembers().then(m => this.members.set(m)).catch(() => undefined);
       const results = await Promise.allSettled([this.categoryService.getCategories(),this.paymentService.getPaymentMethods()]);
       if (results[0].status === 'fulfilled') this.categories.set(results[0].value as Category[]);
       if (results[1].status === 'fulfilled') this.payments.set(results[1].value as PaymentMethod[]);
