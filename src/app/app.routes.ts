@@ -43,6 +43,16 @@ export const routes: Routes = [
   },
 
   {
+    path: 'expenses/history',
+    canActivate: [familyGuard],
+    loadComponent: () => import('./features/expenses/history.component').then(m => m.HistoryComponent),
+  },
+  {
+    path: 'reports',
+    canActivate: [familyGuard],
+    loadComponent: () => import('./features/expenses/reports.component').then(m => m.ReportsComponent),
+  },
+  {
     path: 'expenses/:id/edit',
     canActivate: [familyGuard],
     loadComponent: () =>
