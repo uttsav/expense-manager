@@ -1,0 +1,1 @@
+alter policy "Members can update family expenses" on public.expenses using (public.is_family_member(family_id) and user_id=auth.uid()) with check (public.is_family_member(family_id) and user_id=auth.uid());
