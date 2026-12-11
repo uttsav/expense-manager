@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
+import { expenseDb } from '../database/expense-db';
 import { AuthService } from '../auth/auth.service';
 import { SupabaseService } from '../supabase/supabase.service';
 import { FamilyService } from './family.service';
@@ -78,6 +79,8 @@ export class PaymentMethodService {
     this.cachedFamilyId = familyId;
     this.cachedUserId = user.id;
 
+    const cacheKey = `payment_methods:${user.id}:${familyId}`;
+    const isCurrent = () => this.auth.user()?.id === user.id && this.family.familyId === familyId;
     this.inFlightRequest = (async () => {
       try {
         const { data, error } = await this.supabase.client
@@ -99,12 +102,21 @@ export class PaymentMethodService {
           sortOrder: paymentMethod.sort_order,
         }));
 
+        if (!isCurrent()) return [];
         this.cachedPaymentMethods = mapped;
+        await expenseDb.offlineCache.put({ key: cacheKey, value: mapped }).catch(() => undefined);
 
         return mapped;
+      } catch (error) {
+        const cached = await expenseDb.offlineCache.get(cacheKey).catch(() => undefined);
+        if (!isCurrent()) return [];
+        if (!cached || !Array.isArray(cached.value)) throw error;
+        return cached.value as PaymentMethod[];
       } finally {
         // allow subsequent requests to read cachedPaymentMethods
-        this.inFlightRequest = null;
+        if (this.cachedFamilyId === familyId && this.cachedUserId === user.id) {
+          this.inFlightRequest = null;
+        }
       }
     })();
 
