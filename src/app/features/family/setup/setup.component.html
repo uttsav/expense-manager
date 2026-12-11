@@ -20,7 +20,9 @@
       </p>
     </div>
 
+    <div class="feature-filters" style="margin-bottom:16px"><button type="button" [attr.aria-pressed]="mode() === 'join'" (click)="mode.set('join')">Join family</button><button type="button" [attr.aria-pressed]="mode() === 'create'" (click)="mode.set('create')">Create new</button></div>
     <form (ngSubmit)="submit()">
+      @if (mode() === 'create') {
       <div class="field">
         <label for="familyName">Family name</label>
 
@@ -35,6 +37,7 @@
         />
       </div>
 
+      } @else { <div class="field"><label for="code">Invitation code</label><input id="code" name="code" [ngModel]="code()" (ngModelChange)="code.set($event)" autocomplete="off" autocapitalize="none" spellcheck="false" /></div> }
       <div class="field">
         <label for="memberName">Your name</label>
 
@@ -59,7 +62,7 @@
         type="submit"
         [disabled]="loading()"
       >
-        {{ loading() ? 'Creating family…' : 'Create family' }}
+        {{ loading() ? 'Please wait…' : mode() === 'join' ? 'Join family' : 'Create family' }}
       </button>
     </form>
   </section>
