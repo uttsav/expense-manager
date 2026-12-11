@@ -57,13 +57,13 @@ export class DashboardComponent {
 
   protected readonly weekTotal = computed(() =>
     this.getTotal((expense) =>
-      expense.expenseDate >= this.weekStart
-      && expense.expenseDate <= this.weekEnd,
+      expense.expenseDate.slice(0, 10) >= this.weekStart
+      && expense.expenseDate.slice(0, 10) <= this.weekEnd,
     ),
   );
 
   protected readonly todayTotal = computed(() =>
-    this.getTotal((expense) => expense.expenseDate === this.today),
+    this.getTotal((expense) => expense.expenseDate.slice(0, 10) === this.today),
   );
 
   protected readonly recentExpenses = computed<RecentExpense[]>(() => {
