@@ -110,7 +110,7 @@ export class EditExpenseComponent {
       this.categoryId.set(expense.categoryId);
       this.paymentMethodId.set(expense.paymentMethodId);
       this.note.set(expense.note ?? '');
-      this.expenseDate.set(expense.expenseDate);
+      this.expenseDate.set(expense.expenseDate.slice(0, 10));
     } catch (err) {
       this.saveError.set(
         err instanceof Error ? err.message : 'Unable to load expense.',
