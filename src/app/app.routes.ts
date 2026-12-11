@@ -26,6 +26,7 @@ export const routes: Routes = [
         .then((m) => m.SetupComponent),
   },
 
+  { path: 'family/manage', canActivate: [familyGuard], loadComponent: () => import('./features/family/manage.component').then(m => m.ManageComponent) },
   {
     path: 'dashboard',
     canActivate: [familyGuard],
