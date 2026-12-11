@@ -1,6 +1,6 @@
 {
-  "name": "family-expense-manager",
-  "short_name": "family-expense-manager",
+  "name": "Family Expense Manager",
+  "short_name": "Expenses",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
@@ -52,6 +52,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add expense",
+      "short_name": "Add expense",
+      "url": "./expenses/add",
+      "icons": [
+        {
+          "src": "icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
