@@ -82,6 +82,28 @@ export class FamilyService {
     await this.loadMembership();
   }
 
+  async getMembers(): Promise<FamilyMembership[]> {
+    const familyId = this.familyId;
+    const userId = this.auth.user()?.id;
+    if (!familyId || !userId) return [];
+    const { data, error } = await this.supabase.client.from('family_members')
+      .select('id, family_id, user_id, name, role').eq('family_id', familyId).order('name');
+    if (error) throw error;
+    return this.familyId === familyId && this.auth.user()?.id === userId ? data ?? [] : [];
+  }
+
+  async generateInvitation(): Promise<string> {
+    const { data, error } = await this.supabase.client.rpc('generate_family_invitation');
+    if (error) throw error;
+    return data as string;
+  }
+
+  async joinFamily(code: string, name: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('join_family', { invitation_code: code.trim(), member_name: name.trim() });
+    if (error) throw error;
+    await this.loadMembership();
+  }
+
   get familyId(): string | null {
     return this.membership()?.family_id ?? null;
   }
