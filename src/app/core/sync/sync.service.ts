@@ -27,6 +27,7 @@ export class SyncService {
 
   private readonly syncOnChanges = effect(() => {
     this.expenseRepository.savedExpenseCount();
+    this.family.membership();
 
     if (this.auth.user() && this.connectivity.isOnline()) {
       void this.sync();
@@ -61,8 +62,9 @@ export class SyncService {
     }
 
     try {
-      const pendingExpenses =
-        await this.expenseRepository.getPendingSync();
+      const familyId = this.family.familyId;
+      if (!familyId) return;
+      const pendingExpenses = (await this.expenseRepository.getPendingSync()).filter(e => e.familyId === familyId);
 
       // proceed even if there are no pending expenses so we can pull remote changes
 
@@ -81,8 +83,8 @@ export class SyncService {
             throw fetchError;
           }
 
-          const localNewer = (remote?.updated_at ?? '') < expense.updatedAt;
-          const remoteNewer = (remote?.updated_at ?? '') > expense.updatedAt;
+          const localNewer = !remote || Date.parse(remote.updated_at) < Date.parse(expense.updatedAt);
+          const remoteNewer = !!remote && Date.parse(remote.updated_at) > Date.parse(expense.updatedAt);
 
           // If remote exists and is newer, accept remote and skip upsert
           if (remote && remoteNewer) {
@@ -92,9 +94,9 @@ export class SyncService {
               userId: remote.user_id,
               categoryId: remote.category_id,
               paymentMethodId: remote.payment_method_id,
-              amount: remote.amount,
+              amount: Number(remote.amount),
               note: remote.note ?? undefined,
-              expenseDate: remote.expense_date,
+              expenseDate: remote.expense_date.slice(0, 10),
               createdAt: remote.created_at,
               updatedAt: remote.updated_at,
               syncStatus: 'synced',
@@ -165,9 +167,9 @@ export class SyncService {
               userId: remote.user_id,
               categoryId: remote.category_id,
               paymentMethodId: remote.payment_method_id,
-              amount: remote.amount,
+              amount: Number(remote.amount),
               note: remote.note ?? undefined,
-              expenseDate: remote.expense_date,
+              expenseDate: remote.expense_date.slice(0, 10),
               createdAt: remote.created_at,
               updatedAt: remote.updated_at,
               syncStatus: 'synced',
@@ -212,32 +214,19 @@ export class SyncService {
         }
       }
 
-      // Pull remote changes after pushing pending local changes
-      // compute latest local updatedAt for family
-      const localAll = await this.expenseRepository.getAll();
+      // Pull all family rows in bounded pages; a local timestamp is not a safe server cursor.
       const currentFamilyId = this.family.familyId;
-
-      if (!currentFamilyId) {
-        return;
+      if (!currentFamilyId || currentFamilyId !== familyId) return;
+      const remoteRows: any[] = [];
+      let remoteFetchErr: unknown = null;
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await this.supabase.client.from('expenses')
+          .select('id, family_id, user_id, category_id, payment_method_id, amount, note, expense_date, created_at, updated_at, deleted_at')
+          .eq('family_id', currentFamilyId).order('id').range(offset, offset + 499);
+        if (error) { remoteFetchErr = error; break; }
+        remoteRows.push(...(data ?? []));
+        if ((data ?? []).length < 500) break;
       }
-
-      const lastUpdatedAt = localAll
-        .filter((e) => e.familyId === currentFamilyId)
-        .reduce((max: string | null, e) => (max == null || e.updatedAt > max ? e.updatedAt : max), null as string | null);
-
-      // build query
-      let query = this.supabase.client
-        .from('expenses')
-        .select(
-          'id, family_id, user_id, category_id, payment_method_id, amount, note, expense_date, created_at, updated_at, deleted_at',
-        )
-        .eq('family_id', currentFamilyId);
-
-      if (lastUpdatedAt) {
-        query = (query as any).gt('updated_at', lastUpdatedAt);
-      }
-
-      const { data: remoteRows, error: remoteFetchErr } = await (query as any);
 
       if (remoteFetchErr) {
         console.error('Failed to pull remote expenses', remoteFetchErr);
@@ -254,9 +243,9 @@ export class SyncService {
             userId: remote.user_id,
             categoryId: remote.category_id,
             paymentMethodId: remote.payment_method_id,
-            amount: remote.amount,
+            amount: Number(remote.amount),
             note: remote.note ?? undefined,
-            expenseDate: remote.expense_date,
+            expenseDate: remote.expense_date.slice(0, 10),
             createdAt: remote.created_at,
             updatedAt: remote.updated_at,
             syncStatus: 'synced',
@@ -268,7 +257,7 @@ export class SyncService {
             continue;
           }
 
-          if (local.updatedAt < remote.updated_at) {
+          if (Date.parse(local.updatedAt) < Date.parse(remote.updated_at)) {
             await this.expenseRepository.update(mapped, false, true);
           }
           // else local is newer; keep local
