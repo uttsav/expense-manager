@@ -7,6 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { isValidExpenseAmount, isValidExpenseDate } from '../../../core/utils/expense-validation';
 import { Router } from '@angular/router';
 
 import {
@@ -65,7 +66,7 @@ export class AddExpenseComponent {
     const amount = this.amount();
 
     return this.submitted()
-      && (amount === null || amount <= 0);
+      && !isValidExpenseAmount(amount);
   }
 
   protected hasCategoryError(): boolean {
@@ -77,7 +78,7 @@ export class AddExpenseComponent {
   }
 
   protected hasExpenseDateError(): boolean {
-    return this.submitted() && !this.expenseDate();
+    return this.submitted() && !isValidExpenseDate(this.expenseDate());
   }
 
   protected hasNoteError(): boolean {
